@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" font-family="Arial, sans-serif">
+  <rect width="640" height="300" fill="#ffffff"/>
+  <line x1="60" y1="250" x2="620" y2="250" stroke="#465e73" stroke-width="1"/>
+  <line x1="60" y1="30" x2="60" y2="250" stroke="#465e73" stroke-width="1"/>
+  <g font-size="12" fill="#465e73" text-anchor="end">
+    <text x="52" y="254">0</text>
+    <text x="52" y="199">1.000</text>
+    <text x="52" y="144">2.000</text>
+    <text x="52" y="89">3.000</text>
+    <text x="52" y="34">4.000</text>
+  </g>
+  <g stroke="#e3e8ee" stroke-width="1">
+    <line x1="61" y1="195" x2="620" y2="195"/>
+    <line x1="61" y1="140" x2="620" y2="140"/>
+    <line x1="61" y1="85" x2="620" y2="85"/>
+    <line x1="61" y1="30" x2="620" y2="30"/>
+  </g>
+  <!-- Godina 1 / 2 / 3, po dva stupca: planirano i utrošeno -->
+  <g>
+    <rect x="100" y="85"  width="60" height="165" fill="#1f3a5f"/>
+    <rect x="165" y="107" width="60" height="143" fill="#6f8fb0"/>
+    <rect x="280" y="129" width="60" height="121" fill="#1f3a5f"/>
+    <rect x="345" y="118" width="60" height="132" fill="#6f8fb0"/>
+    <rect x="460" y="162" width="60" height="88"  fill="#1f3a5f"/>
+    <rect x="525" y="173" width="60" height="77"  fill="#6f8fb0"/>
+  </g>
+  <g font-size="13" fill="#1f2933" text-anchor="middle">
+    <text x="162" y="272">1. godina</text>
+    <text x="342" y="272">2. godina</text>
+    <text x="522" y="272">3. godina</text>
+  </g>
+  <g font-size="12" fill="#1f2933">
+    <rect x="420" y="10" width="12" height="12" fill="#1f3a5f"/><text x="438" y="21">planirano (€)</text>
+    <rect x="530" y="10" width="12" height="12" fill="#6f8fb0"/><text x="548" y="21">utrošeno (€)</text>
+  </g>
+</svg>

@@ -78,6 +78,7 @@ The script is interactive — it asks which components to install before doing a
 | LaTeX packages | Runs `scripts/install-latex.zsh` to install extra tlmgr packages (requires BasicTeX) |
 | Zed settings and keymap | Backs up existing files and symlinks `~/.config/zed/settings.json` and `keymap.json` to this checkout |
 | Claude Code multi-account | Creates `~/.claude-work/` and symlinks `claude/work-settings.json` as its settings |
+| mdx (Pandoc styles) | Runs `mdx/setup.sh`: links `~/.local/bin/mdx`, checks Pandoc, xelatex and mermaid-cli, installs the LaTeX packages the styles need, and test-exports every style |
 
 If a component fails, the script reports the error and continues with the rest.
 
@@ -227,6 +228,7 @@ brew bundle dump --force --file ~/dotfiles/Brewfile
 - `config.ghostty` — Ghostty terminal configuration.
 - `zed/settings.json` and `zed/keymap.json` — Shared Zed preferences and key bindings.
 - `scripts/install-latex.zsh` — Installs extra LaTeX packages via tlmgr.
+- `mdx/` — `mdx` command that exports Markdown to PDF, DOCX or HTML in a chosen style (`mdx tokyo note.md docx`). See `mdx/README.md`.
 - `claude/aliases.zsh` — Shell aliases for Claude Code multi-account switching.
 - `claude/work-settings.json` — Non-sensitive settings template for the work environment.
 - `claude/.gitignore` — Prevents credentials from being committed.

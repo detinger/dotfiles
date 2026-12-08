@@ -56,6 +56,10 @@ brew "rhettbull/osxphotos/osxphotos", trusted: true
 brew "pandoc"
 # Pandoc filter for numbering and cross-referencing
 brew "pandoc-crossref"
+# SVG to PDF/PNG conversion (rsvg-convert), used by mdx for SVG images
+brew "librsvg"
+# Mermaid diagrams to PDF/PNG, used by mdx for PDF and DOCX export
+brew "mermaid-cli"
 # AI agent toolkit
 brew "pi-coding-agent"
 # Execute binaries from Python packages in isolated environments

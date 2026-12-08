@@ -1,0 +1,306 @@
+#!/usr/bin/env bash
+# mdx – pretvara Markdown bilješke u PDF, Word (DOCX) ili HTML u odabranom stilu.
+# Stilovi su mape u styles/ (zadano gartner). Svaki stil daje:
+#   PDF:  style.tex (Pandoc -> LaTeX -> xelatex, uz zajednički filter mdx.lua)
+#   DOCX: reference.docx (Pandocov referentni dokument, uz filter mdx.lua)
+#   HTML: style.css (uz template.html stila ili zajednički, MathJax za formule)
+#   neobavezno: highlight.theme, boje koda za sva tri formata.
+set -euo pipefail
+
+# Mapa predloška, i kad je mdx pokrenut preko poveznice (npr. iz ~/.local/bin).
+self=${BASH_SOURCE[0]}
+while [[ -L "$self" ]]; do
+  link_dir=$(cd -P -- "$(dirname -- "$self")" && pwd)
+  self=$(readlink -- "$self")
+  [[ "$self" == /* ]] || self="$link_dir/$self"
+done
+script_dir=$(cd -P -- "$(dirname -- "$self")" && pwd)
+
+styles_dir="$script_dir/styles"
+default_style=${MDX_STYLE:-gartner}
+
+usage() {
+  cat <<EOF
+Upotreba: mdx [STIL] BILJEŠKA.md [BILJEŠKA2.md ...] [pdf|docx|html] [opcije]
+
+STIL je ime mape u styles/, a format riječ pdf, docx ili html (zadano pdf).
+Oboje se može napisati bilo gdje među argumentima. Bez stila u naredbi vrijedi
+redak "mdx-style: ime" u YAML zaglavlju bilješke, inače $default_style.
+Izlaz se sprema na Desktop pod imenom bilješke, npr. ~/Desktop/Bilješka.pdf.
+Nastavak .md smiješ izostaviti.
+
+Stilovi: $(style_names | tr '\n' ' ')
+
+Opcije:
+  -s, --style STIL     stil (isto kao riječ STIL)
+  -l, --list           popis stilova i formata koje podržavaju
+  -o, --out-dir MAPA   spremi u MAPU umjesto na Desktop
+      --here           spremi uz svaku bilješku
+      --tex DATOTEKA   drugi LaTeX stil za PDF (umjesto style.tex stila)
+  -c, --css DATOTEKA   drugi CSS za HTML (umjesto style.css stila)
+  -h, --help           prikaži ovu pomoć
+
+Varijable okruženja:
+  MDX_STYLE            zadani stil (inače gartner)
+  PDF_ENGINE           LaTeX za PDF: xelatex (zadano) ili lualatex
+
+Primjeri:
+  mdx test.md                   # ~/Desktop/test.pdf u stilu $default_style
+  mdx tokyo test.md             # ~/Desktop/test.pdf u stilu tokyo
+  mdx gartner test.md docx      # ~/Desktop/test.docx
+  mdx test html -s tokyo        # ~/Desktop/test.html
+  mdx *.md pdf -o ~/Desktop/PDF
+EOF
+}
+
+# Imena stilova: mape u styles/.
+style_names() {
+  local d
+  for d in "$styles_dir"/*/; do
+    [[ -d "$d" ]] && basename -- "$d"
+  done
+}
+
+is_style() { [[ -n "$1" && "$1" != */* && "$1" != .* && -d "$styles_dir/$1" ]]; }
+
+# Popis stilova i formata koje svaki podržava.
+list_styles() {
+  local name dir formats mark
+  while IFS= read -r name; do
+    dir="$styles_dir/$name"
+    formats=
+    [[ -f "$dir/style.tex" ]] && formats+=" pdf"
+    [[ -f "$dir/reference.docx" ]] && formats+=" docx"
+    [[ -f "$dir/style.css" ]] && formats+=" html"
+    mark=
+    [[ "$name" == "$default_style" ]] && mark="   (zadano)"
+    printf '%-16s%s%s\n' "$name" "${formats:- (nema formata)}" "$mark"
+  done < <(style_names)
+}
+
+fail() {
+  printf 'Greška: %s\n' "$*" >&2
+  exit 1
+}
+
+abs_dir() { (cd -- "$1" && pwd -P); }
+
+format=
+style=
+out_dir="$HOME/Desktop"
+here=false
+css=
+tex_style=
+inputs=()
+
+set_format() {
+  [[ -z "$format" || "$format" == "$1" ]] || fail "Zadano je više formata: $format i $1."
+  format=$1
+}
+
+set_style() {
+  is_style "$1" || fail "Nema stila '$1'. Stilovi: $(style_names | tr '\n' ' ')"
+  [[ -z "$style" || "$style" == "$1" ]] || fail "Zadano je više stilova: $style i $1."
+  style=$1
+}
+
+while (( $# )); do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -l|--list) list_styles; exit 0 ;;
+    pdf|PDF|--pdf) set_format pdf ;;
+    docx|DOCX|--docx) set_format docx ;;
+    html|HTML|--html) set_format html ;;
+    -o|--out-dir) (( $# >= 2 )) || fail "$1 traži mapu."; out_dir=$2; shift ;;
+    --here) here=true ;;
+    -c|--css) (( $# >= 2 )) || fail "$1 traži datoteku."; css=$2; shift ;;
+    --tex) (( $# >= 2 )) || fail "$1 traži datoteku."; tex_style=$2; shift ;;
+    -s|--style) (( $# >= 2 )) || fail "$1 traži ime stila."; set_style "$2"; shift ;;
+    --) shift; inputs+=("$@"); break ;;
+    -*) usage >&2; exit 2 ;;
+    *) if is_style "$1"; then set_style "$1"; else inputs+=("$1"); fi ;;
+  esac
+  shift
+done
+
+(( ${#inputs[@]} >= 1 )) || { usage >&2; exit 2; }
+extension=${format:-pdf}
+cli_style=$style
+
+command -v pandoc >/dev/null || fail "Pandoc nije dostupan u PATH-u."
+
+# Pretvara putanju datoteke u apsolutnu i provjerava da se može pročitati.
+abs_file() {
+  [[ -f "$1" && -r "$1" ]] || fail "Ne mogu pročitati datoteku: $1"
+  printf '%s/%s\n' "$(abs_dir "$(dirname -- "$1")")" "$(basename -- "$1")"
+}
+
+if [[ "$extension" == pdf ]]; then
+  pdf_engine=${PDF_ENGINE:-xelatex}
+  command -v "$pdf_engine" >/dev/null \
+    || fail "$pdf_engine nije dostupan. Instaliraj LaTeX (npr. MacTeX ili BasicTeX) ili koristi docx ili html."
+fi
+lua_filter=$(abs_file "$script_dir/mdx.lua")
+tex_override=
+css_override=
+[[ -z "$tex_style" ]] || tex_override=$(abs_file "$tex_style")
+[[ -z "$css" ]] || css_override=$(abs_file "$css")
+
+# Stil iz YAML zaglavlja bilješke (redak "mdx-style: ime"), ako ga ima.
+note_style() {
+  awk 'NR == 1 && !/^---[[:space:]]*$/ { exit }
+       NR > 1 && /^(---|\.\.\.)[[:space:]]*$/ { exit }
+       NR > 1 && /^mdx-style:/ {
+         sub(/^mdx-style:[[:space:]]*/, ""); gsub(/["'\''[:space:]]/, ""); print; exit }' "$1"
+}
+
+# Priprema datoteke stila $1 za odabrani format; vraća ne-nulu ako ih stil nema.
+use_style() {
+  if ! is_style "$1"; then
+    printf 'Greška: Nema stila '\''%s'\''. Stilovi: %s\n' "$1" "$(style_names | tr '\n' ' ')" >&2
+    return 1
+  fi
+  style=$1
+  style_dir="$styles_dir/$1"
+  local need=
+  case "$extension" in
+    pdf) [[ -n "$tex_override" ]] || need=style.tex ;;
+    docx) need=reference.docx ;;
+    html) [[ -n "$css_override" ]] || need=style.css ;;
+  esac
+  if [[ -n "$need" && ! -f "$style_dir/$need" ]]; then
+    printf 'Greška: Stil %s nema izlaz %s (nedostaje styles/%s/%s).\n' "$style" "$extension" "$style" "$need" >&2
+    return 1
+  fi
+  tex_file=${tex_override:-$style_dir/style.tex}
+  css_file=${css_override:-$style_dir/style.css}
+  reference_doc="$style_dir/reference.docx"
+  template="$script_dir/template.html"
+  [[ ! -f "$style_dir/template.html" ]] || template="$style_dir/template.html"
+  # Boje koda: highlight.theme stila, inače Pandocove zadane.
+  highlight=--syntax-highlighting=default
+  [[ ! -f "$style_dir/highlight.theme" ]] || highlight=--syntax-highlighting="$style_dir/highlight.theme"
+  # Boja stranice u DOCX-u (npr. tamna kod tokyo), ako je referentni dokument ima.
+  docx_background=
+  if [[ "$extension" == docx ]]; then
+    docx_background=$(unzip -p -- "$reference_doc" word/document.xml | grep -o '<w:background [^>]*/>' || true)
+  fi
+}
+
+# Stil zadan u naredbi provjeri odmah, prije prve bilješke.
+if [[ -n "$cli_style" ]]; then
+  use_style "$cli_style" || exit 1
+fi
+
+if ! $here; then
+  mkdir -p -- "$out_dir" || fail "Ne mogu stvoriti mapu: $out_dir"
+  out_dir=$(abs_dir "$out_dir")
+fi
+
+mathjax_url=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg-full.js
+
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/mdx.XXXXXX")
+staged_output=
+cleanup() {
+  [[ -z "$staged_output" ]] || rm -f -- "$staged_output"
+  rm -rf -- "$work_dir"
+}
+trap cleanup EXIT
+
+# Pretvara jednu bilješku; vraća ne-nulu ako ne uspije.
+convert() {
+  local src=$1 dest=$2
+  local input_dir input_name result output_dir
+
+  input_dir=$(abs_dir "$(dirname -- "$src")")
+  input_name=$(basename -- "$src")
+  output_dir=$(abs_dir "$(dirname -- "$dest")")
+  dest="$output_dir/$(basename -- "$dest")"
+
+  rm -rf -- "$work_dir/job"
+  mkdir -- "$work_dir/job"
+  result="$work_dir/job/report.$extension"
+
+  # Pandoc radi iz mape bilješke da bi relativne putanje do slika radile.
+  if ! (
+    cd -- "$input_dir"
+    if [[ "$extension" == pdf ]]; then
+      # mdx.lua u zaglavlje dodaje LaTeX stil iz mdx-tex.
+      pandoc --from=markdown "$highlight" \
+        --pdf-engine="$pdf_engine" \
+        --lua-filter="$lua_filter" \
+        --metadata=mdx-style-dir="$style_dir" \
+        --metadata=mdx-tex="$tex_file" \
+        --output="$result" "$input_name"
+    elif [[ "$extension" == docx ]]; then
+      # Stilove, margine i podnožje daje referentni dokument.
+      pandoc --from=markdown "$highlight" \
+        --reference-doc="$reference_doc" \
+        --lua-filter="$lua_filter" \
+        --metadata=mdx-style-dir="$style_dir" \
+        --output="$result" "$input_name"
+    else
+      # MathJax (i mermaid.js, ako ima dijagrama) ugrađuje se u HTML,
+      # pa formule i dijagrami rade i bez interneta.
+      pandoc --from=markdown --to=html5 --standalone --embed-resources "$highlight" \
+        --math-method=mathjax:"$mathjax_url" \
+        --lua-filter="$lua_filter" \
+        --metadata=mdx-style-dir="$style_dir" \
+        --template="$template" \
+        --css="$css_file" \
+        --metadata="pagetitle=${input_name%.*}" \
+        --output="$result" "$input_name"
+    fi
+  ) || [[ ! -s "$result" ]]; then
+    printf 'Greška: Pandoc nije uspio pretvoriti: %s\n' "$src" >&2
+    return 1
+  fi
+
+  # Pandoc ne prenosi boju stranice iz referentnog dokumenta; dodaj je.
+  if [[ "$extension" == docx && -n "$docx_background" ]]; then
+    mkdir -p -- "$work_dir/job/x/word"
+    unzip -p -- "$result" word/document.xml \
+      | MDX_BG=$docx_background perl -0pe 's/(<w:document\b[^>]*>)/$1$ENV{MDX_BG}/' \
+      > "$work_dir/job/x/word/document.xml"
+    (cd -- "$work_dir/job/x" && zip -q "$result" word/document.xml) || {
+      printf 'Greška: ne mogu dodati boju stranice: %s\n' "$src" >&2
+      return 1
+    }
+  fi
+
+  # Zamijeni postojeći izlaz tek kad je novi dokument spreman.
+  staged_output=$(mktemp "$output_dir/.mdx.XXXXXX")
+  cat "$result" > "$staged_output"
+  chmod "$(printf '%o' $(( 0666 & ~$(umask) )))" "$staged_output"
+  mv -f -- "$staged_output" "$dest"
+  staged_output=
+  printf '%s\n' "$dest"
+}
+
+failed=0
+for src in "${inputs[@]}"; do
+  # "mdx test" znači test.md ako datoteka test ne postoji
+  if [[ ! -f "$src" && -f "$src.md" ]]; then src="$src.md"; fi
+  if [[ ! -f "$src" || ! -r "$src" ]]; then
+    printf 'Greška: ne mogu pročitati bilješku: %s\n' "$src" >&2
+    failed=$(( failed + 1 ))
+    continue
+  fi
+  # Stil: iz naredbe, iz zaglavlja bilješke (mdx-style), MDX_STYLE ili gartner.
+  if [[ -z "$cli_style" ]]; then
+    note=$(note_style "$src")
+    use_style "${note:-$default_style}" || { failed=$(( failed + 1 )); continue; }
+  fi
+  name=$(basename -- "$src")
+  if $here; then
+    dest="$(dirname -- "$src")/${name%.*}.$extension"
+  else
+    dest="$out_dir/${name%.*}.$extension"
+  fi
+  convert "$src" "$dest" || failed=$(( failed + 1 ))
+done
+
+if (( failed )); then
+  printf 'Neuspjelo: %d od %d.\n' "$failed" "${#inputs[@]}" >&2
+  exit 1
+fi

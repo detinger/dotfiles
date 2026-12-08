@@ -173,6 +173,12 @@ install_latex() {
   zsh "$DOTFILES_DIR/scripts/install-latex.zsh"
 }
 
+install_mdx() {
+  header "mdx (Markdown → PDF/DOCX/HTML styles)"
+  # Link, tool checks, LaTeX packages the styles need, test export.
+  DRY_RUN="$DRY_RUN" "$DOTFILES_DIR/mdx/setup.sh"
+}
+
 # ── interactive selection ─────────────────────────────────────────────────────
 printf "\n%sDotfiles installer%s" "$bold" "$reset"
 [ "$DRY_RUN" -eq 1 ] && printf "%s  [DRY RUN — nothing will be changed]%s" "$yellow" "$reset"
@@ -185,6 +191,7 @@ do_git=0
 do_starship=0
 do_ghostty=0
 do_latex=0
+do_mdx=0
 do_zed=0
 do_claude=0
 
@@ -194,6 +201,7 @@ ask "  Git config (.gitconfig)"       "Y" && do_git=1
 ask "  Starship prompt"               "Y" && do_starship=1
 ask "  Ghostty config"                "Y" && do_ghostty=1
 ask "  LaTeX packages (tlmgr)"        "N" && do_latex=1
+ask "  mdx (Pandoc styles)"           "Y" && do_mdx=1
 ask "  Zed settings and keymap"       "Y" && do_zed=1
 ask "  Claude Code multi-account"     "Y" && do_claude=1
 
@@ -215,6 +223,7 @@ show_component "$do_git"      "Git config"
 show_component "$do_starship" "Starship prompt"
 show_component "$do_ghostty"  "Ghostty config"
 show_component "$do_latex"    "LaTeX packages"
+show_component "$do_mdx"      "mdx (Pandoc styles)"
 show_component "$do_zed"      "Zed settings and keymap"
 show_component "$do_claude"   "Claude Code multi-account"
 
@@ -247,6 +256,7 @@ run_if "$do_git"      install_git               "Git config"
 run_if "$do_starship" install_starship           "Starship prompt"
 run_if "$do_ghostty"  install_ghostty            "Ghostty config"
 run_if "$do_latex"    install_latex              "LaTeX packages"
+run_if "$do_mdx"      install_mdx                "mdx (Pandoc styles)"
 run_if "$do_zed"      install_zed               "Zed settings and keymap"
 run_if "$do_claude"   install_claude            "Claude Code multi-account"
 
