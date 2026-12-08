@@ -154,8 +154,6 @@ cask "transmit"
 cask "visual-studio-code"
 # Menu bar tools for keeping the Mac awake, monitoring the system, and mixing volume
 cask "vorssaint"
-# Multiplayer code editor
-cask "zed"
 # Video communication and virtual meeting platform
 cask "zoom"
 # Collect, organise, cite, and share research sources

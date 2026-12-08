@@ -103,37 +103,6 @@ install_ghostty() {
   fi
 }
 
-install_zed() {
-  header "Zed settings and keymap"
-  local file src dst backup
-  for file in settings.json keymap.json; do
-    src="$DOTFILES_DIR/zed/$file"
-    dst="$HOME/.config/zed/$file"
-    if [[ ! -f "$src" ]]; then
-      printf 'Missing Zed file: %s\n' "$src" >&2
-      return 1
-    fi
-    if [[ "$src" -ef "$dst" ]]; then
-      ok "Already linked $dst"
-      continue
-    fi
-    if [[ -d "$dst" || ( -e "$dst" && ! -f "$dst" && ! -L "$dst" ) ]]; then
-      printf 'Expected a file at %s\n' "$dst" >&2
-      return 1
-    fi
-    if [[ -e "$dst" || -L "$dst" ]]; then
-      if [[ "$DRY_RUN" -eq 1 ]]; then
-        dryrun "Would back up $dst before linking"
-      else
-        backup=$(mktemp "$dst.backup.XXXXXXXX") || return 1
-        cp -pP "$dst" "$backup" || return 1
-        ok "Saved $backup"
-      fi
-    fi
-    symlink "$src" "$dst" || return 1
-  done
-}
-
 install_claude() {
   header "Claude Code multi-account"
   local work_dir="$HOME/.claude-work"
@@ -192,7 +161,6 @@ do_starship=0
 do_ghostty=0
 do_latex=0
 do_mdx=0
-do_zed=0
 do_claude=0
 
 ask "  Homebrew packages (Brewfile)"  "Y" && do_brew=1
@@ -202,7 +170,6 @@ ask "  Starship prompt"               "Y" && do_starship=1
 ask "  Ghostty config"                "Y" && do_ghostty=1
 ask "  LaTeX packages (tlmgr)"        "N" && do_latex=1
 ask "  mdx (Pandoc styles)"           "Y" && do_mdx=1
-ask "  Zed settings and keymap"       "Y" && do_zed=1
 ask "  Claude Code multi-account"     "Y" && do_claude=1
 
 # ── summary + confirm ─────────────────────────────────────────────────────────
@@ -224,7 +191,6 @@ show_component "$do_starship" "Starship prompt"
 show_component "$do_ghostty"  "Ghostty config"
 show_component "$do_latex"    "LaTeX packages"
 show_component "$do_mdx"      "mdx (Pandoc styles)"
-show_component "$do_zed"      "Zed settings and keymap"
 show_component "$do_claude"   "Claude Code multi-account"
 
 if [ "$any" -eq 0 ]; then
@@ -257,7 +223,6 @@ run_if "$do_starship" install_starship           "Starship prompt"
 run_if "$do_ghostty"  install_ghostty            "Ghostty config"
 run_if "$do_latex"    install_latex              "LaTeX packages"
 run_if "$do_mdx"      install_mdx                "mdx (Pandoc styles)"
-run_if "$do_zed"      install_zed               "Zed settings and keymap"
 run_if "$do_claude"   install_claude            "Claude Code multi-account"
 
 if [ "$DRY_RUN" -eq 1 ]; then
