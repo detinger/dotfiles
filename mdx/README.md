@@ -19,6 +19,7 @@ Stilovi:
 | **[editorial](styles/editorial/)** | eseji, newsletteri, e-knjige | srednji | kremasta stranica (`#fff1e5`), serifni tekst (Charter), veći prored, bordo naglasak |
 | **[tokyo](styles/tokyo/)** | bilješke za programere, API dokumentacija | slab (tamno) | tamna stranica i boje teme Tokyo Night |
 | **[nord](styles/nord/)** | bilješke za programere, šalabahteri | slab (tamno) | tamna stranica i boje teme Nord |
+| **[obsidianite](styles/obsidianite/)** | bilješke iz Obsidiana, tehničke bilješke | slab (tamno) | tamna stranica (`#0f0e16`) i boje teme Obsidianite kakve su u Obsidianu: tirkizni H1, ružičasta crta ispod H2, lila podebljano; fontovi SF Pro i SF Mono |
 | **[notheme](styles/notheme/)** | kad ne želiš nikakvo oblikovanje | dobar | LaTeX-ov, Wordov i preglednikov zadani izgled, crno na bijelom |
 
 U svakom stilu (osim notheme) sva tri izlaza imaju iste boje, veličine i tablice, a PDF i DOCX u podnožju „FIPU“ lijevo i broj stranice („1 / 2“) desno. Kako se dodaje novi stil, opisano je u odjeljku [Stilovi](#stilovi).
@@ -216,10 +217,11 @@ Kopija `styles/gartner/style.tex` sve to već ima, pa je dovoljno mijenjati boje
 
 ### Napomene uz pojedine stilove
 
-- **Obojene stranice (tokyo, nord, latte, editorial):** PDF ima boju na svakoj stranici; tamni stilovi pri ispisu na papir troše puno tinte. Word boju stranice prikazuje na zaslonu, ali je pri ispisu izostavlja, osim ako u postavkama ispisa uključiš boje pozadine. Pandoc boju stranice iz referentnog dokumenta ne prenosi u izvezeni dokument, pa je `mdx` dodaje sam, nakon izvoza.
-- **Kod:** tokyo, nord i latte boje kod bojama svoje teme (`highlight.theme`), swiss crno-bijelo (Pandocova tema `monochrome`), a ostali Pandocovim zadanim bojama.
+- **Obojene stranice (tokyo, nord, obsidianite, latte, editorial):** PDF ima boju na svakoj stranici; tamni stilovi pri ispisu na papir troše puno tinte. Word boju stranice prikazuje na zaslonu, ali je pri ispisu izostavlja, osim ako u postavkama ispisa uključiš boje pozadine. Pandoc boju stranice iz referentnog dokumenta ne prenosi u izvezeni dokument, pa je `mdx` dodaje sam, nakon izvoza.
+- **Kod:** tokyo, nord, obsidianite (Dracula, kao Obsidianite) i latte boje kod bojama svoje teme (`highlight.theme`), swiss crno-bijelo (Pandocova tema `monochrome`), a ostali Pandocovim zadanim bojama.
 - **Slike** zadržavaju vlastitu pozadinu: SVG graf iz [primjer.md](primjer.md) ostaje bijel i na tamnoj stranici.
 - **Fontovi:** PDF koristi Helvetica Neue, a editorial Charter; naslovi u mckinseyju su u Georgiji. U Wordu je font Aptos, u swissu Arial, a u editorialu Georgia, jer te fontove ima i Word na Windowsima.
+- **obsidianite** u PDF-u i HTML-u koristi Appleove fontove SF Pro Text (tekst), SF Pro Display (naslovi) i SF Mono (kod), koji moraju biti instalirani (developer.apple.com/fonts); podebljano je rez Semibold. Word koristi Aptos i Consolas, kao ostali stilovi. Podebljano je u HTML-u prijelaz iz plave u lila (`#95c1f8` → `#d5bbf9`), kao u Obsidianu, u PDF-u jedna lila boja (`#b5bef8`), a u Wordu boja naslova, jer `docx.json` nema zasebnu boju za podebljano. H1 i H2 počinju na novoj stranici ako do dna nema mjesta za naslov i nekoliko redaka.
 - **notheme** u PDF-u ima LaTeX-ov zadani izgled (Latin Modern, centrirani naslov, broj stranice dolje u sredini, margine 25 mm), u Wordu Pandocov zadani referentni dokument, a u HTML-u preglednikov zadani izgled uz samo širinu retka, crte u tablicama i slike unutar stranice.
 
 ## Izvoz iz Obsidiana
@@ -449,9 +451,14 @@ Veličine fontova (tekst 10,5 pt, naslovi 30/15/12 pt, tablice 10 pt, kod 9 pt) 
 - Izvoz unutar same aplikacije VS Code. Isprobani su isti Pandoc pozivi iz Terminala.
 - Izvoz iz Obsidiana nakon ispravka argumenata. Simuliran je točan poziv plugina (iz njegova koda), s ograničenim PATH-om kakav ima Obsidian; PDF i DOCX su ispravni.
 - DOCX stilova mckinsey, swiss, latte, editorial, nord i notheme u Wordu; pregledani su PDF i HTML.
+- DOCX u stilu obsidianite u Wordu; provjereni su boja stranice, fontovi i boje stilova u samoj datoteci, a PDF i HTML su pregledani.
 - DOCX u stilu tokyo u samom Wordu. Pregledan je samo u Quick Looku (tamna stranica, boje teksta i naslova su ispravne); Quick Look ne prikazuje stilove tablica ni formule, pa njih treba provjeriti u Wordu.
 
 ## Povijest promjena
+
+**8. 12. 2026. (stil obsidianite)**
+
+- Novi stil `obsidianite`: tamna stranica i boje teme Obsidianite (Benny Guo, MIT) kakve su u Obsidianu, fontovi SF Pro i SF Mono u PDF-u i HTML-u, Aptos u Wordu, kod u Dracula bojama. Isproban na [primjer.md](primjer.md) u sva tri formata.
 
 **8. 12. 2026. (dotfiles)**
 
