@@ -2,3 +2,5 @@
 /*.pdf
 /*.docx
 /*.html
+# ...osim zajedničkog HTML predloška
+!/template.html
