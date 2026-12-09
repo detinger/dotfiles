@@ -9,7 +9,9 @@ Upotreba:
 DOCX (izgled daje reference.docx stila, a filter):
 - ::: {.callout} dobiva stil odlomka „Callout“, a naslov u njemu „Callout Heading“.
 - Klasa .page-break na naslovu ili divu započinje novu stranicu.
-- Zadnji stupac tablice je desno poravnat ako Markdown ne kaže drugačije.
+- Zadnji stupac tablice je desno poravnat ako su u njemu brojevi, a Markdown ne
+  kaže drugačije. Širine zadane u Markdownu (duge tablice) dobivaju, kao u PDF-u,
+  barem širinu najdulje riječi u stupcu.
 
 PDF:
 
@@ -47,13 +49,96 @@ local function fetch_svg(img)
   return nil
 end
 
--- Kao u style.css: zadnji stupac tablice desno poravnat, osim ako je zadano drugačije.
-local function last_column_right(colspecs)
-  local n = #colspecs
-  if n > 1 and colspecs[n][1] == 'AlignDefault' then
-    colspecs[n] = { 'AlignRight', colspecs[n][2] }
+-- Je li tekst ćelije broj (iznos, postotak, mjera): ima znamenku, a nema riječi.
+-- Prazna ćelija ili crtica ne odlučuje (nil).
+local function is_number_cell(text)
+  text = text:gsub('^%s+', ''):gsub('%s+$', '')
+  if text == '' or text == '-' or text == '–' or text == '—' then return nil end
+  return text:find('%d') ~= nil and not text:find('%a%a%a%a') and (utf8.len(text) or 99) <= 24
+end
+
+-- Jesu li u zadnjem stupcu (u tijelu tablice) samo brojevi.
+local function last_column_numeric(tbl)
+  local n, found = #tbl.colspecs, false
+  for _, body in ipairs(tbl.bodies) do
+    for _, row in ipairs(body.body) do
+      local col = 1
+      for _, cell in ipairs(row.cells) do
+        if col + cell.col_span - 1 >= n then
+          local number = is_number_cell(pandoc.utils.stringify(cell.contents))
+          if number == false then return false end
+          if number then found = true end
+        end
+        col = col + cell.col_span
+      end
+    end
   end
-  return colspecs
+  return found
+end
+
+-- Kao u style.css: zadnji stupac tablice desno poravnat, ali samo ako su u njemu
+-- brojevi; stupac s tekstom ostaje lijevo. Poravnanje zadano u Markdownu vrijedi uvijek.
+-- Vraća poravnanje zadnjeg stupca: AlignRight, ili AlignDefault za tekst.
+local function last_column_align(tbl)
+  local n = #tbl.colspecs
+  if n < 2 or tbl.colspecs[n][1] ~= 'AlignDefault' then return nil end
+  return last_column_numeric(tbl) and 'AlignRight' or 'AlignDefault'
+end
+
+-- Širine stupaca kao udjeli širine retka (zbroj 1, tablica pune širine) i
+-- razmak između stupaca. Procjena je u milimetrima: prosječan znak ~1,9 mm,
+-- podebljani ~2,1 mm. Svaki stupac dobiva barem širinu najdulje riječi.
+-- Ako Markdown zadaje širine (duge tablice), one određuju omjere.
+local TEXT_MM, CHAR_MM, BOLD = 174, 1.9, 1.1
+
+local function column_widths(tbl)
+  local n = #tbl.colspecs
+  local given_w, given = {}, true
+  for i, cs in ipairs(tbl.colspecs) do
+    local w = cs[2]
+    if type(w) ~= 'number' or w <= 0 then given = false end
+    given_w[i] = w
+  end
+
+  local len, word = {}, {}
+  for i = 1, n do len[i], word[i] = 2, 2 end
+  local function scan(rows, factor)
+    for _, row in ipairs(rows) do
+      local col = 1
+      for _, cell in ipairs(row.cells) do
+        if cell.col_span == 1 and col <= n then
+          local text = pandoc.utils.stringify(cell.contents)
+          len[col] = math.max(len[col], math.min((utf8.len(text) or 0) * factor, 40))
+          for w in text:gmatch('[^ \t\r\n]+') do
+            word[col] = math.max(word[col], math.min((utf8.len(w) or 0) * factor, 25))
+          end
+        end
+        col = col + cell.col_span
+      end
+    end
+  end
+  scan(tbl.head.rows, BOLD)
+  for _, body in ipairs(tbl.bodies) do
+    scan(body.head, BOLD)
+    scan(body.body, 1)
+  end
+  scan(tbl.foot.rows, 1)
+
+  -- Razmak između stupaca (tabcolsep): 3 mm, a 1,5 mm ako je tablica pretijesna.
+  local sep = 3
+  local min_total = 0
+  for i = 1, n do min_total = min_total + word[i] * CHAR_MM + 2 * sep end
+  if min_total > TEXT_MM then sep = 1.5 end
+
+  local widths, total = {}, 0
+  for i = 1, n do
+    local min_mm = word[i] * CHAR_MM + 2 * sep
+    local base_mm = given and given_w[i] * TEXT_MM or len[i] * CHAR_MM + 2 * sep
+    widths[i] = math.max(min_mm, base_mm)
+    total = total + widths[i]
+  end
+  for i = 1, n do widths[i] = widths[i] / total end
+  return widths, sep
 end
 
 
@@ -280,7 +365,21 @@ if FORMAT == 'docx' then
       end,
 
       Table = function(tbl)
-        tbl.colspecs = last_column_right(tbl.colspecs)
+        local n = #tbl.colspecs
+        if last_column_align(tbl) == 'AlignRight' then
+          tbl.colspecs[n] = { 'AlignRight', tbl.colspecs[n][2] }
+        end
+        -- Širine iz Markdowna (crtice ispod zaglavlja duge tablice) kao u PDF-u:
+        -- omjeri ostaju, a svaki stupac je barem širok kao njegova najdulja riječ.
+        -- Bez zadanih širina Word sam prilagođava stupce sadržaju.
+        local given = n > 0
+        for _, cs in ipairs(tbl.colspecs) do
+          if type(cs[2]) ~= 'number' or cs[2] <= 0 then given = false end
+        end
+        if given then
+          local widths = column_widths(tbl)
+          for i, cs in ipairs(tbl.colspecs) do tbl.colspecs[i] = { cs[1], widths[i] } end
+        end
         return tbl
       end,
     },
@@ -288,7 +387,19 @@ if FORMAT == 'docx' then
 end
 
 if FORMAT:match('html') then
-  return { mermaid_filter }
+  return {
+    mermaid_filter,
+    {
+      -- style.css desno poravnava svaki zadnji stupac; stupac s tekstom dobiva lijevo.
+      Table = function(tbl)
+        local n = #tbl.colspecs
+        if last_column_align(tbl) == 'AlignDefault' then
+          tbl.colspecs[n] = { 'AlignLeft', tbl.colspecs[n][2] }
+        end
+        return tbl
+      end,
+    },
+  }
 end
 
 if not FORMAT:match('latex') then
@@ -422,70 +533,16 @@ local function col_spec(align, width)
     align_cmd[align] or '\\raggedright', width)
 end
 
--- Širine stupaca kao udjeli širine retka (zbroj 1, tablica pune širine) i
--- razmak između stupaca. Procjena je u milimetrima: prosječan znak ~1,9 mm,
--- podebljani ~2,1 mm. Svaki stupac dobiva barem širinu najdulje riječi.
--- Ako Markdown zadaje širine (duge tablice), one određuju omjere.
-local TEXT_MM, CHAR_MM, BOLD = 174, 1.9, 1.1
-
-local function column_widths(tbl)
-  local n = #tbl.colspecs
-  local given_w, given = {}, true
-  for i, cs in ipairs(tbl.colspecs) do
-    local w = cs[2]
-    if type(w) ~= 'number' or w <= 0 then given = false end
-    given_w[i] = w
-  end
-
-  local len, word = {}, {}
-  for i = 1, n do len[i], word[i] = 2, 2 end
-  local function scan(rows, factor)
-    for _, row in ipairs(rows) do
-      local col = 1
-      for _, cell in ipairs(row.cells) do
-        if cell.col_span == 1 and col <= n then
-          local text = pandoc.utils.stringify(cell.contents)
-          len[col] = math.max(len[col], math.min((utf8.len(text) or 0) * factor, 40))
-          for w in text:gmatch('[^ \t\r\n]+') do
-            word[col] = math.max(word[col], math.min((utf8.len(w) or 0) * factor, 25))
-          end
-        end
-        col = col + cell.col_span
-      end
-    end
-  end
-  scan(tbl.head.rows, BOLD)
-  for _, body in ipairs(tbl.bodies) do
-    scan(body.head, BOLD)
-    scan(body.body, 1)
-  end
-  scan(tbl.foot.rows, 1)
-
-  -- Razmak između stupaca (tabcolsep): 3 mm, a 1,5 mm ako je tablica pretijesna.
-  local sep = 3
-  local min_total = 0
-  for i = 1, n do min_total = min_total + word[i] * CHAR_MM + 2 * sep end
-  if min_total > TEXT_MM then sep = 1.5 end
-
-  local widths, total = {}, 0
-  for i = 1, n do
-    local min_mm = word[i] * CHAR_MM + 2 * sep
-    local base_mm = given and given_w[i] * TEXT_MM or len[i] * CHAR_MM + 2 * sep
-    widths[i] = math.max(min_mm, base_mm)
-    total = total + widths[i]
-  end
-  for i = 1, n do widths[i] = widths[i] / total end
-  return widths, sep
-end
 
 local function render_table(tbl, env)
   local n = #tbl.colspecs
   local widths, sep = column_widths(tbl)
   local aligns, specs = {}, {}
+  local last_align = last_column_align(tbl)
   for i, cs in ipairs(tbl.colspecs) do
     local align = cs[1]
-    -- Kao u style.css: zadnji stupac je desno poravnat ako Markdown ne kaže drugačije.
-    if i == n and n > 1 and align == 'AlignDefault' then align = 'AlignRight' end
+    -- Kao u style.css: zadnji stupac s brojevima je desno poravnat (last_column_align).
+    if i == n and last_align then align = last_align end
     aligns[i] = align
     specs[i] = col_spec(align, widths[i])
   end
