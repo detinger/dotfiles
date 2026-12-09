@@ -1,0 +1,445 @@
+/* Stil course: tema kolegija FIPU (fipu-ITM, fipu-MIS, fipu-UPP), za skripte,
+   upute i materijale uz predavanja. Boje, fontovi i komponente preuzeti su iz
+   TEMPLATE/themes/ kolegija: fipu-doc.css (HTML poglavlja) za zaslon,
+   fipu-book.css (PDF skripta) za ispis, marp-fipu-modern.css (slajdovi) za
+   naslovni blok i oznaku broja stranice.
+   Inter i JetBrains Mono učitavaju se s Google Fontsa i pri izvozu ugrađuju
+   u datoteku (kao MathJax), pa HTML izgleda isto i na računalu bez tih fontova.
+   Po želji dodajte klasu .callout za istaknuti blok, odnosno
+   .page-break za početak nove stranice pri ispisu. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  /* tokeni teme kolegija (iste vrijednosti kao u TEMPLATE/themes/) */
+  --bg: #ffffff;
+  --bg-soft: #f4f6f9;
+  --bg-subtle: #eef1f5;
+  --border: #d6dce5;
+  --text: #17202c;
+  --muted: #4b5867;
+  --subtle: #6b7787;
+  --primary: #1f5f8b;
+  --primary-strong: #123b59;
+  --primary-soft: #e3eef7;
+  --accent: #d9822b;
+  --accent-strong: #8a4b10;
+  --accent-soft: #fbeedd;
+  --success: #12805a;
+  --success-soft: #e5f6ee;
+  --shadow: 0 2px 8px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.05);
+  --radius: 10px;
+  /* uloge mdx stilova */
+  --ink: var(--text);
+  --navy: var(--primary-strong);
+  --blue: var(--primary);
+  --h2: var(--text);
+  --h3: var(--primary);
+  --link: var(--primary);
+  --tint: var(--primary-soft);
+  --stripe: var(--bg-soft);
+  --rule: var(--border);
+  --code: var(--bg-soft);
+  --head-bg: var(--primary);
+  --head-text: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  margin: 0 auto;
+  max-width: 860px;
+  padding: 48px 32px 64px;
+  font-family: 'Inter', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  hyphens: manual;
+}
+
+/* ---------- Naslovni blok ---------- */
+
+#title-block-header {
+  margin: 0 0 8px;
+  padding-top: 34px;
+  position: relative;
+}
+
+/* Traka u bojama kolegija: plava 72 %, narančasta 28 % */
+#title-block-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--primary) 0 72%, var(--accent) 72% 100%);
+}
+
+h1.title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--navy);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* Kratka narančasta crta ispod naslova (naslovni slajd) */
+h1.title::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 5px;
+  margin-top: 20px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+p.subtitle {
+  margin: 20px 0 6px;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+p.meta {
+  margin: 0 0 28px;
+  color: var(--subtle);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Naslovi ---------- */
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* H1: plava crta iznad (h2 u HTML poglavljima kolegija) */
+h1 {
+  margin: 56px 0 18px;
+  padding-top: 24px;
+  border-top: 3px solid var(--blue);
+  color: var(--navy);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* H2: kratka narančasta crta ispod (h3 u HTML poglavljima kolegija) */
+h2 {
+  position: relative;
+  margin: 40px 0 14px;
+  padding-bottom: 13px;
+  color: var(--h2);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* H3: plavo (h3 na slajdovima) */
+h3 {
+  margin: 28px 0 10px;
+  color: var(--h3);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* H4: mala oznaka velikim slovima (h4 na slajdovima) */
+h4 {
+  margin: 22px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h5, h6 { margin: 18px 0 6px; font-size: 15px; font-weight: 700; }
+
+/* ---------- Tekst ---------- */
+
+p { margin: 0 0 14px; }
+strong { color: var(--navy); font-weight: 700; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+ul, ol { margin: 0 0 16px; padding-left: 26px; }
+li { margin-bottom: 6px; }
+li > ul, li > ol { margin: 6px 0 4px; }
+li::marker { color: var(--accent); font-weight: 700; }
+
+/* Kontrolni popis (- [ ] / - [x]) */
+ul.task-list { list-style: none; padding-left: 4px; }
+ul.task-list input[type="checkbox"] { accent-color: var(--blue); margin-right: 8px; }
+
+dt { color: var(--navy); font-weight: 700; }
+dd { margin: 2px 0 12px 22px; }
+
+sup, sub { line-height: 0; }
+
+mark {
+  padding: 0 0.2em;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+hr {
+  margin: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Kod ---------- */
+
+code {
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+:not(pre) > code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--navy);
+}
+
+pre, div.sourceCode {
+  margin: 0 0 18px;
+  border-radius: var(--radius);
+  background: var(--code);
+}
+
+pre {
+  padding: 16px 20px;
+  border: 1px solid var(--rule);
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+div.sourceCode > pre { margin: 0; }
+pre code { padding: 0; background: none; color: var(--ink); font-size: inherit; }
+pre > code.sourceCode { white-space: pre-wrap; }
+
+/* ---------- Citat i istaknuti blok ---------- */
+
+.callout, blockquote {
+  margin: 18px 0;
+  padding: 14px 20px;
+  border-left: 4px solid var(--blue);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--tint);
+  color: var(--navy);
+  break-inside: avoid;
+}
+
+.callout > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.callout h1, .callout h2, .callout h3, .callout h4 {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 700;
+}
+.callout h2::after { content: none; }
+.callout table, blockquote table { background: #ffffff; }
+
+/* ---------- Tablice ---------- */
+
+table {
+  width: 100%;
+  margin: 18px 0 22px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+caption {
+  caption-side: top;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+th, td {
+  padding: 9px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: var(--head-bg);
+  color: var(--head-text);
+  font-weight: 700;
+}
+
+th strong { color: var(--head-text); }
+td { border-top: 1px solid var(--rule); }
+tbody tr:nth-child(even) td { background: var(--stripe); }
+th:last-child, td:last-child { text-align: right; }
+td:last-child { color: var(--navy); font-variant-numeric: tabular-nums; }
+td ul, td ol { margin: 0; padding-left: 18px; }
+td li { margin-bottom: 2px; }
+
+/* ---------- Slike ---------- */
+
+img, svg, video { max-width: 100%; height: auto; }
+
+figure {
+  margin: 22px 0 18px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  text-align: center;
+}
+
+figure img {
+  max-height: 78vh;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Mermaid dijagram nema okvir slike */
+pre.mermaid, div.mermaid {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  background: #ffffff;
+  text-align: center;
+  white-space: pre;
+}
+
+/* ---------- Matematika ---------- */
+
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+
+/* ---------- Sadržaj (toc: true) i fusnote ---------- */
+
+nav#TOC {
+  margin: 0 0 32px;
+  padding: 18px 22px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+nav#TOC > h2 {
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+nav#TOC > h2::after { content: none; }
+nav#TOC ul { list-style: none; margin: 0; padding-left: 0; }
+nav#TOC ul ul { padding-left: 16px; }
+nav#TOC li { margin: 2px 0; }
+nav#TOC > ul > li > a { color: var(--navy); font-weight: 700; }
+nav#TOC a { text-decoration: none; }
+
+section.footnotes {
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+section.footnotes hr { margin: 0 0 14px; }
+a.footnote-ref { text-decoration: none; font-weight: 600; }
+
+/* ---------- Mobilni prikaz ---------- */
+
+@media screen and (max-width: 700px) {
+  body { padding: 28px 16px 48px; font-size: 16px; }
+  h1.title { font-size: 32px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 20px; }
+  table { display: block; overflow-x: auto; }
+}
+
+/* ---------- Ispis (kao PDF skripta kolegija) ---------- */
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+
+  @bottom-left {
+    content: "FIPU";
+    color: #1f5f8b;
+    font: 700 7.5pt 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: 0.1em;
+  }
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    color: #4b5867;
+    font: 600 8pt 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  }
+}
+
+@media print {
+  html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { max-width: none; padding: 0; font-size: 10pt; line-height: 1.55; }
+  #title-block-header { padding-top: 7mm; }
+  #title-block-header::before { height: 4pt; }
+  h1.title { font-size: 28pt; }
+  h1.title::after { width: 40pt; height: 3.5pt; border-radius: 0; margin-top: 4mm; }
+  p.subtitle { font-size: 12.5pt; }
+  p.meta { font-size: 9pt; }
+  h1 { margin: 7mm 0 3mm; padding-top: 4.5mm; border-top-width: 2.25pt; font-size: 18pt; }
+  h2 { margin: 5.5mm 0 2.5mm; padding-bottom: 3mm; font-size: 13pt; }
+  h2::after { width: 22pt; height: 2pt; border-radius: 0; }
+  h3 { margin: 3.5mm 0 1.5mm; font-size: 11pt; }
+  h4 { font-size: 8.5pt; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  table { font-size: 9pt; }
+  th, td { padding: 5px 8px; }
+  caption, figcaption { font-size: 8.5pt; }
+  pre { font-size: 8.5pt; padding: 10px 12px; }
+  figure { padding: 10px; }
+  tr, figure, pre, .callout, blockquote { break-inside: avoid; }
+  thead { display: table-header-group; }
+  a { text-decoration: none; }
+  .page-break { break-before: page; margin-top: 0; }
+}

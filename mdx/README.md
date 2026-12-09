@@ -13,6 +13,7 @@ Stilovi:
 | Stil | Za | Ispis | Izgled |
 |---|---|---|---|
 | **[gartner](styles/gartner/)** (zadani) | izvješća, smjernice | dobar | FIPU-ove financijske smjernice: tamnoplavo i plavo na bijelom, debela plava crta iznad naslova |
+| **[course](styles/course/)** | skripte, upute i materijali za kolegije | dobar | tema kolegija FIPU (ITM, MIS, UPP; slajdovi, HTML poglavlja i PDF skripta): plavo-narančasta traka iznad naslova, tamnoplavi naslovi u Interu, narančaste oznake popisa, kod u JetBrains Monu |
 | **[mckinsey](styles/mckinsey/)** | poslovna izvješća, prijedlozi, revizije | dobar | tamnoplavi serifni naslovi (Georgia), osjenčani istaknuti blokovi, čiste tablice bez obojenih redaka |
 | **[swiss](styles/swiss/)** | životopisi, portfelji, specifikacije | dobar | crno-bijelo s crvenim naglaskom, vrlo debele crte i naslovi, široke margine, tekst poravnat ulijevo |
 | **[latte](styles/latte/)** | tehnički priručnici, materijali za učenje | dobar | svijetla topla stranica (`#eff1f5`) i boje teme Catppuccin Latte: lavanda, ljubičasta, tirkizna |
@@ -30,7 +31,7 @@ Sve što `mdx` treba postavlja installer dotfilesa (vidi [Instalacija](#instalac
 
 - iz [Brewfilea](../Brewfile): Pandoc, BasicTeX (`xelatex`), `librsvg` (SVG slike) i `mermaid-cli` (Mermaid dijagrami u PDF-u i DOCX-u), uz Google Chrome, koji mermaid-cli koristi;
 - iz [setup.sh](setup.sh): LaTeX pakete koje stilovi trebaju, a BasicTeX ih nema, među njima i `tcolorbox`, s kojim istaknuti blokovi, citati i kod u PDF-u imaju pozadinu i lijevu crtu i lome se preko stranica;
-- fontove Helvetica Neue, Charter, Georgia i Menlo ima macOS.
+- fontove Helvetica Neue, Charter, Georgia i Menlo ima macOS, a Inter i JetBrains Mono (stil course) dolaze iz Brewfilea (`font-inter`, `font-jetbrains-mono`).
 
 Python 3 treba samo ako mijenjaš Word stil i ponovno izrađuješ `reference.docx` nekog stila.
 
@@ -221,6 +222,7 @@ Kopija `styles/gartner/style.tex` sve to već ima, pa je dovoljno mijenjati boje
 - **Kod:** tokyo, nord, obsidianite (Dracula, kao Obsidianite) i latte boje kod bojama svoje teme (`highlight.theme`), swiss crno-bijelo (Pandocova tema `monochrome`), a ostali Pandocovim zadanim bojama.
 - **Slike** zadržavaju vlastitu pozadinu: SVG graf iz [primjer.md](primjer.md) ostaje bijel i na tamnoj stranici.
 - **Fontovi:** PDF koristi Helvetica Neue, a editorial Charter; naslovi u mckinseyju su u Georgiji. U Wordu je font Aptos, u swissu Arial, a u editorialu Georgia, jer te fontove ima i Word na Windowsima.
+- **course** preuzima boje, fontove i komponente iz tema kolegija (`TEMPLATE/themes/` u `fipu-ITM`, `fipu-MIS`, `fipu-UPP`: `marp-fipu-modern.css`, `fipu-doc.css`, `fipu-book.css`). PDF i HTML koriste Inter (tekst; naslovi ExtraBold) i JetBrains Mono (kod). xelatex treba statične rezove iz casks `font-inter` i `font-jetbrains-mono`: varijabilni Inter (npr. s Google Fontsa) ne daje podebljano, a JetBrains Mono zadaje se PostScript imenima (`JetBrainsMono-Regular` …). Bez tih fontova PDF koristi Helvetica Neue i Menlo. HTML fontove učitava s Google Fontsa i ugrađuje u datoteku, pa je HTML oko 2,5 MB veći nego u ostalim stilovima. Word koristi Aptos i Consolas, kao ostali stilovi. Iza naslova ispred kojeg je drugi naslov (npr. H1 pa H2 pa tablica) PDF ne prelazi na novu stranicu, da H1 ne ostane sam na dnu stranice.
 - **obsidianite** u PDF-u i HTML-u koristi Appleove fontove SF Pro Text (tekst), SF Pro Display (naslovi) i SF Mono (kod), koji moraju biti instalirani (developer.apple.com/fonts); podebljano je rez Semibold. Word koristi Aptos i Consolas, kao ostali stilovi. Podebljano je u HTML-u prijelaz iz plave u lila (`#95c1f8` → `#d5bbf9`), kao u Obsidianu, u PDF-u jedna lila boja (`#b5bef8`), a u Wordu boja naslova, jer `docx.json` nema zasebnu boju za podebljano. H1 i H2 počinju na novoj stranici ako do dna nema mjesta za naslov i nekoliko redaka.
 - **notheme** u PDF-u ima LaTeX-ov zadani izgled (Latin Modern, centrirani naslov, broj stranice dolje u sredini, margine 25 mm), u Wordu Pandocov zadani referentni dokument, a u HTML-u preglednikov zadani izgled uz samo širinu retka, crte u tablicama i slike unutar stranice.
 
@@ -455,6 +457,11 @@ Veličine fontova (tekst 10,5 pt, naslovi 30/15/12 pt, tablice 10 pt, kod 9 pt) 
 - DOCX u stilu tokyo u samom Wordu. Pregledan je samo u Quick Looku (tamna stranica, boje teksta i naslova su ispravne); Quick Look ne prikazuje stilove tablica ni formule, pa njih treba provjeriti u Wordu.
 
 ## Povijest promjena
+
+**9. 12. 2026. (stil course)**
+
+- Novi stil `course`: tema kolegija FIPU (fipu-ITM, fipu-MIS, fipu-UPP), s bojama, fontovima i komponentama iz njihovih tema za slajdove, HTML poglavlja i PDF skriptu. Isproban na [primjer.md](primjer.md) u PDF-u i HTML-u (pregledano) i DOCX-u (Quick Look); PDF i bez Intera i JetBrains Mona (Helvetica Neue i Menlo).
+- Brewfile: dodani `font-inter` i `font-jetbrains-mono`.
 
 **8. 12. 2026. (stil obsidianite)**
 

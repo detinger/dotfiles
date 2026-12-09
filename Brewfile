@@ -121,6 +121,10 @@ cask "figma"
 # Web browser
 cask "firefox"
 cask "font-hack-nerd-font"
+# Inter (static weights) for the mdx course style (PDF via xelatex)
+cask "font-inter"
+# JetBrains Mono for code in the mdx course style
+cask "font-jetbrains-mono"
 cask "font-sf-mono-nerd-font-ligaturized"
 # Tool to measure the computer system's performance
 cask "geekbench"
