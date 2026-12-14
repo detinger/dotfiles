@@ -16,11 +16,11 @@ Stilovi:
 | **[course](styles/course/)** | skripte, upute i materijali za kolegije | dobar | tema kolegija FIPU (ITM, MIS, UPP; slajdovi, HTML poglavlja i PDF skripta): plavo-narančasta traka iznad naslova, tamnoplavi naslovi u Interu, narančaste oznake popisa, kod u JetBrains Monu |
 | **[mckinsey](styles/mckinsey/)** | poslovna izvješća, prijedlozi, revizije | dobar | tamnoplavi serifni naslovi (Georgia), osjenčani istaknuti blokovi, čiste tablice bez obojenih redaka |
 | **[swiss](styles/swiss/)** | životopisi, portfelji, specifikacije | dobar | crno-bijelo s crvenim naglaskom, vrlo debele crte i naslovi, široke margine, tekst poravnat ulijevo |
-| **[latte](styles/latte/)** | tehnički priručnici, materijali za učenje | dobar | svijetla topla stranica (`#eff1f5`) i boje teme Catppuccin Latte: lavanda, ljubičasta, tirkizna |
-| **[editorial](styles/editorial/)** | eseji, newsletteri, e-knjige | srednji | kremasta stranica (`#fff1e5`), serifni tekst (Charter), veći prored, bordo naglasak |
-| **[tokyo](styles/tokyo/)** | bilješke za programere, API dokumentacija | slab (tamno) | tamna stranica i boje teme Tokyo Night |
-| **[nord](styles/nord/)** | bilješke za programere, šalabahteri | slab (tamno) | tamna stranica i boje teme Nord |
-| **[obsidianite](styles/obsidianite/)** | bilješke iz Obsidiana, tehničke bilješke | slab (tamno) | tamna stranica (`#0f0e16`) i boje teme Obsidianite kakve su u Obsidianu: tirkizni H1, ružičasta crta ispod H2, lila podebljano; fontovi SF Pro i SF Mono |
+| **[latte](styles/latte/)** | tehnički priručnici, materijali za učenje | dobar | bijela stranica i boje teme Catppuccin Latte: lavanda, ljubičasta, tirkizna |
+| **[editorial](styles/editorial/)** | eseji, newsletteri, e-knjige | dobar | bijela stranica s kremastim blokovima, serifni tekst (Charter), veći prored, bordo naglasak |
+| **[tokyo](styles/tokyo/)** | bilješke za programere, API dokumentacija | dobar | bijela stranica i svijetle boje teme Tokyo Night (Tokyo Night Day) |
+| **[nord](styles/nord/)** | bilješke za programere, šalabahteri | dobar | bijela stranica i boje teme Nord, potamnjene gdje su tekst |
+| **[obsidianite](styles/obsidianite/)** | bilješke iz Obsidiana, tehničke bilješke | dobar | bijela stranica i boje teme Obsidianite prilagođene svijetloj podlozi: tirkizni H1, ružičasta crta ispod H2, plavo-ljubičasto podebljano; fontovi SF Pro i SF Mono |
 | **[notheme](styles/notheme/)** | kad ne želiš nikakvo oblikovanje | dobar | LaTeX-ov, Wordov i preglednikov zadani izgled, crno na bijelom |
 
 U svakom stilu (osim notheme) sva tri izlaza imaju iste boje, veličine i tablice, a PDF i DOCX u podnožju „FIPU“ lijevo i broj stranice („1 / 2“) desno. Kako se dodaje novi stil, opisano je u odjeljku [Stilovi](#stilovi).
@@ -210,7 +210,7 @@ Ime mape je ime stila. Ne smije sadržavati `/`, a ne bi smjelo biti ni `pdf`, `
 | `\mdxRuleLine` | naredba | vodoravna crta (`---`) |
 | `mdxcallout`, `mdxcode` | okruženja | istaknuti blok i citat, blok koda |
 
-Kopija `styles/gartner/style.tex` sve to već ima, pa je dovoljno mijenjati boje (`\definecolor`) i po želji fontove, naslove i podnožje. Tamna stranica postiže se naredbom `\pagecolor`, kao u stilu tokyo. Stilovi mckinsey, swiss, latte, editorial i nord imaju za svaku ulogu posebnu boju (`mdxHeadingTwo`, `mdxHeadingThree`, `mdxLink`, `mdxTitleRule`, `mdxSectionRule`, `mdxHeadText`…), pa ih je zgodnije kopirati kad želiš mijenjati boje pojedinih naslova. Najjednostavniji primjer svih obaveznih naziva je [styles/notheme/style.tex](styles/notheme/style.tex).
+Kopija `styles/gartner/style.tex` sve to već ima, pa je dovoljno mijenjati boje (`\definecolor`) i po želji fontove, naslove i podnožje. Boja stranice zadaje se naredbom `\pagecolor`; svi stilovi imaju bijelu stranicu, zbog ispisa. Stilovi mckinsey, swiss, latte, editorial i nord imaju za svaku ulogu posebnu boju (`mdxHeadingTwo`, `mdxHeadingThree`, `mdxLink`, `mdxTitleRule`, `mdxSectionRule`, `mdxHeadText`…), pa ih je zgodnije kopirati kad želiš mijenjati boje pojedinih naslova. Najjednostavniji primjer svih obaveznih naziva je [styles/notheme/style.tex](styles/notheme/style.tex).
 
 **`docx.json`** sadrži: `font`, `mono`, `lang`, `ink` (tekst), `heading` (naslovi), `accent` (crta iznad naslova, podnaslov, poveznice, lijeva crta bloka), `muted`, `tint` (obojeni retci, pozadina bloka), `rule`, `code_bg`, `table_head_bg`, `table_head_text` i `footer` (tekst lijevo u podnožju). Boje se pišu heksadecimalno, bez `#`. Neobavezni ključevi: `page_bg` (boja stranice), `heading_font` (font naslova), `body_size` (veličina teksta u polovinama točke, zadano 21 = 10,5 pt), `line` (prored u 240-tinama, zadano 343), `margins_mm` (gore, desno, dolje, lijevo; zadano `[15, 18, 17, 18]`), `h1_rule` i `h2_rule` (debljina crte iznad naslova u osminama točke, zadano 30 i 6; 0 = bez crte), `h1_rule_color`, `h2_rule_color`, `h2`, `h3`, `link` i `stripe` (boja obojenih redaka tablice). Stil notheme nema `docx.json`: njegov `reference.docx` je Pandocov zadani (`pandoc -o styles/notheme/reference.docx --print-default-data-file reference.docx`).
 
@@ -218,12 +218,12 @@ Kopija `styles/gartner/style.tex` sve to već ima, pa je dovoljno mijenjati boje
 
 ### Napomene uz pojedine stilove
 
-- **Obojene stranice (tokyo, nord, obsidianite, latte, editorial):** PDF ima boju na svakoj stranici; tamni stilovi pri ispisu na papir troše puno tinte. Word boju stranice prikazuje na zaslonu, ali je pri ispisu izostavlja, osim ako u postavkama ispisa uključiš boje pozadine. Pandoc boju stranice iz referentnog dokumenta ne prenosi u izvezeni dokument, pa je `mdx` dodaje sam, nakon izvoza.
-- **Kod:** tokyo, nord, obsidianite (Dracula, kao Obsidianite) i latte boje kod bojama svoje teme (`highlight.theme`), swiss crno-bijelo (Pandocova tema `monochrome`), a ostali Pandocovim zadanim bojama.
-- **Slike** zadržavaju vlastitu pozadinu: SVG graf iz [primjer.md](primjer.md) ostaje bijel i na tamnoj stranici.
+- **Bijele stranice:** svi stilovi imaju bijelu stranicu u PDF-u, Wordu i HTML-u, da se dokument ispisuje bez trošenja tinte na pozadinu. Zato su tokyo, nord i obsidianite svijetle inačice svojih tema, a latte i editorial su zadržali svoje boje uz bijelu stranicu. Neobavezni `page_bg` u `docx.json` i dalje radi: Pandoc boju stranice iz referentnog dokumenta ne prenosi u izvezeni dokument, pa je `mdx` dodaje sam, nakon izvoza.
+- **Kod:** tokyo, nord, obsidianite (Alucard, svijetla inačica Dracule) i latte boje kod bojama svoje teme (`highlight.theme`), swiss crno-bijelo (Pandocova tema `monochrome`), a ostali Pandocovim zadanim bojama.
+- **Slike** zadržavaju vlastitu pozadinu.
 - **Fontovi:** PDF koristi Helvetica Neue, a editorial Charter; naslovi u mckinseyju su u Georgiji. U Wordu je font Aptos, u swissu Arial, a u editorialu Georgia, jer te fontove ima i Word na Windowsima.
 - **course** preuzima boje, fontove i komponente iz tema kolegija (`TEMPLATE/themes/` u `fipu-ITM`, `fipu-MIS`, `fipu-UPP`: `marp-fipu-modern.css`, `fipu-doc.css`, `fipu-book.css`). PDF i HTML koriste Inter (tekst; naslovi ExtraBold) i JetBrains Mono (kod). xelatex treba statične rezove iz casks `font-inter` i `font-jetbrains-mono`: varijabilni Inter (npr. s Google Fontsa) ne daje podebljano, a JetBrains Mono zadaje se PostScript imenima (`JetBrainsMono-Regular` …). Bez tih fontova PDF koristi Helvetica Neue i Menlo. HTML fontove učitava s Google Fontsa i ugrađuje u datoteku, pa je HTML oko 2,5 MB veći nego u ostalim stilovima. Word koristi Aptos i Consolas, kao ostali stilovi. Iza naslova ispred kojeg je drugi naslov (npr. H1 pa H2 pa tablica) PDF ne prelazi na novu stranicu, da H1 ne ostane sam na dnu stranice.
-- **obsidianite** u PDF-u i HTML-u koristi Appleove fontove SF Pro Text (tekst), SF Pro Display (naslovi) i SF Mono (kod), koji moraju biti instalirani (developer.apple.com/fonts); podebljano je rez Semibold. Word koristi Aptos i Consolas, kao ostali stilovi. Podebljano je u HTML-u prijelaz iz plave u lila (`#95c1f8` → `#d5bbf9`), kao u Obsidianu, u PDF-u jedna lila boja (`#b5bef8`), a u Wordu boja naslova, jer `docx.json` nema zasebnu boju za podebljano. H1 i H2 počinju na novoj stranici ako do dna nema mjesta za naslov i nekoliko redaka.
+- **obsidianite** u PDF-u i HTML-u koristi Appleove fontove SF Pro Text (tekst), SF Pro Display (naslovi) i SF Mono (kod), koji moraju biti instalirani (developer.apple.com/fonts); podebljano je rez Semibold. Word koristi Aptos i Consolas, kao ostali stilovi. Podebljano je u HTML-u prijelaz iz plave u ljubičastu (`#2f72d6` → `#8a4fd6`), kao u Obsidianu, u PDF-u jedna boja iz sredine prijelaza (`#5d5fd9`), a u Wordu boja naslova, jer `docx.json` nema zasebnu boju za podebljano. H1 i H2 počinju na novoj stranici ako do dna nema mjesta za naslov i nekoliko redaka.
 - **notheme** u PDF-u ima LaTeX-ov zadani izgled (Latin Modern, centrirani naslov, broj stranice dolje u sredini, margine 25 mm), u Wordu Pandocov zadani referentni dokument, a u HTML-u preglednikov zadani izgled uz samo širinu retka, crte u tablicama i slike unutar stranice.
 
 ## Izvoz iz Obsidiana
@@ -334,7 +334,7 @@ flowchart LR
 
 - **HTML:** dijagram iscrtava mermaid.js, koji se (kao MathJax) ugrađuje u datoteku, pa radi i bez interneta. Za izvoz je potreban internet.
 - **PDF i DOCX:** dijagram iscrtava mermaid-cli (`mmdc`, vidi [Preduvjeti](#preduvjeti)), u PDF kao vektorsku sliku, a u DOCX kao PNG. Ako `mmdc` nije instaliran, blok ostaje prikazan kao kod, a `mdx` ispisuje uputu za instalaciju.
-- Boje dijagrama daje `mermaid.json` stila: tamni stilovi imaju tamne dijagrame.
+- Boje dijagrama daje `mermaid.json` stila; dijagrami su svijetli, kao stranica.
 
 ### Posebni znakovi u PDF-u
 
@@ -408,7 +408,7 @@ Unutar jednog stila boje su definirane na tri mjesta, istim vrijednostima. Za st
 | tanke crte | `--rule` | `mdxRule` | `rule` | `#c9d8e4` |
 | pozadina koda | `#f6f8fa` u `pre` | `mdxCode` | `code_bg` | `#f6f8fa` |
 
-Stil tokyo ima još pozadinu stranice (`--bg`, `mdxBg`, `page_bg`), boje naslova drugog i trećeg reda (`--blue`, `--magenta`) i poveznica (`--cyan`), a zaglavlje tablice ima zasebnu boju (`--head-bg`, `mdxHeadBg`, `table_head_bg`).
+Stil tokyo ima još pozadinu stranice (`--bg`, `mdxBg`; bijela), boje naslova drugog i trećeg reda (`--blue`, `--magenta`) i poveznica (`--cyan`), a zaglavlje tablice ima zasebnu boju (`--head-bg`, `mdxHeadBg`, `table_head_bg`).
 
 Veličine fontova (tekst 10,5 pt, naslovi 30/15/12 pt, tablice 10 pt, kod 9 pt) i margine također su usklađene. Kad mijenjaš izgled stila, promijeni sve tri datoteke, ponovno izradi `reference.docx` i izvezi [primjer.md](primjer.md) u PDF, HTML i DOCX za provjeru.
 
@@ -453,10 +453,16 @@ Veličine fontova (tekst 10,5 pt, naslovi 30/15/12 pt, tablice 10 pt, kod 9 pt) 
 - Izvoz unutar same aplikacije VS Code. Isprobani su isti Pandoc pozivi iz Terminala.
 - Izvoz iz Obsidiana nakon ispravka argumenata. Simuliran je točan poziv plugina (iz njegova koda), s ograničenim PATH-om kakav ima Obsidian; PDF i DOCX su ispravni.
 - DOCX stilova mckinsey, swiss, latte, editorial, nord i notheme u Wordu; pregledani su PDF i HTML.
-- DOCX u stilu obsidianite u Wordu; provjereni su boja stranice, fontovi i boje stilova u samoj datoteci, a PDF i HTML su pregledani.
-- DOCX u stilu tokyo u samom Wordu. Pregledan je samo u Quick Looku (tamna stranica, boje teksta i naslova su ispravne); Quick Look ne prikazuje stilove tablica ni formule, pa njih treba provjeriti u Wordu.
+- DOCX u stilu obsidianite u Wordu; provjereni su fontovi i boje stilova u samoj datoteci, a PDF i HTML su pregledani.
+- DOCX u stilu tokyo u samom Wordu. Pregledan je samo u Quick Looku (boje teksta i naslova); Quick Look ne prikazuje stilove tablica ni formule, pa njih treba provjeriti u Wordu.
 
 ## Povijest promjena
+
+**14. 12. 2026. (bijele stranice)**
+
+- Svi stilovi imaju bijelu stranicu, da se mogu ispisati. tokyo, nord i obsidianite su svijetle inačice svojih tema (naglasne boje su zadržane, a gdje su tekst, potamnjene); latte i editorial su izgubili obojenu pozadinu stranice. Promijenjeni su `style.css`, `style.tex`, `docx.json` (bez `page_bg`), `reference.docx`, `highlight.theme` i `mermaid.json`.
+- obsidianite: kod u bojama Alucard (svijetla inačica Dracule); u Mermaid dijagramima font je `-apple-system` umjesto „SF Pro Text”, pa tekst bilješke u dijagramu slijeda više ne izlazi iz okvira.
+- Mermaid je provjeren u svih devet stilova u PDF-u, DOCX-u i HTML-u (mermaid-cli 12.2).
 
 **9. 12. 2026. (stil course)**
 
