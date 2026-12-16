@@ -10,7 +10,7 @@ add_newline = false
 format = """\
 [ 󰀵 ](bg:#7DF9AA fg:#090c0c)\
 [](fg:#7DF9AA bg:#1C3A5E)\
-$time\
+$hostname\
 [](fg:#1C3A5E bg:#3B76F0)\
 $directory\
 [](fg:#3B76F0 bg:#FCF392)\
@@ -48,8 +48,15 @@ success_symbol = '[➜](fg:#E4E4E4 bg:#3B76F0)'
 error_symbol = '[✗](fg:#E4E4E4 bg:#3B76F0)'
 format = '$symbol'
 
-[time]
-disabled = false
-time_format = "%R" # Hour:Minute Format
-style = "bg:#1d2230"
-format = '[[ 󱑍 $time ](bg:#1C3A5E fg:#8DFBD2)]($style)'
+[hostname]
+ssh_only = false # show it locally too, not just over SSH
+trim_at = "."    # MacBookProM4.local -> MacBookProM4
+format = '[ 󰌢 $hostname ]($style)'
+style = "bg:#1C3A5E fg:#8DFBD2"
+
+# A custom name per Mac. Key: that Mac's `hostname -s`; value: the name to show.
+# A Mac not listed here shows its plain hostname.
+[hostname.aliases]
+"MacBookProM4" = "ProM4"
+"MacStudio" = "Studio"
+"MacBookAirM1" = "AirM1"
