@@ -58,5 +58,5 @@ style = "bg:#1C3A5E fg:#8DFBD2"
 # A Mac not listed here shows its plain hostname.
 [hostname.aliases]
 "MacBookProM4" = "ProM4"
-"MacStudio" = "Studio"
+"MacStudio" = "MacM1"
 "MacBookAirM1" = "AirM1"
