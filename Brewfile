@@ -52,6 +52,8 @@ brew "nano"
 brew "nmap"
 # Query and export Apple Photos libraries
 brew "rhettbull/osxphotos/osxphotos", trusted: true
+# Run large language models locally, used by pi-coding-agent
+brew "ollama", restart_service: :changed
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Pandoc filter for numbering and cross-referencing
@@ -98,10 +100,6 @@ cask "affinity"
 cask "appcleaner"
 # Compact TeX distribution as alternative to the full TeX Live / MacTeX
 cask "basictex"
-# Open source IDE for exploring and testing APIs
-cask "bruno"
-# Design tool
-cask "canva"
 # OpenAI's official ChatGPT desktop app
 cask "chatgpt"
 # Anthropic's official Claude AI desktop app
@@ -116,8 +114,6 @@ cask "db-browser-for-sqlite"
 cask "drawio"
 # Cloud storage and file sync
 cask "dropbox"
-# Collaborative team software
-cask "figma"
 # Web browser
 cask "firefox"
 cask "font-hack-nerd-font"
@@ -132,22 +128,18 @@ cask "geekbench"
 cask "ghostty"
 # Web browser
 cask "google-chrome"
-# Open-source video transcoder
-cask "handbrake-app"
 # Free and open-source media player
 cask "iina"
 # Vector graphics editor
 cask "inkscape"
-# Statistical analysis application
-cask "jasp"
 # Meet, chat, call, and collaborate in just one place
 cask "microsoft-teams"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Get up and running with large language models locally
-cask "ollama-app"
 # Move and resize windows using keyboard shortcuts or snap areas
 cask "rectangle"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Messaging app with a focus on speed and security
 cask "telegram"
 # Open-source BitTorrent client
