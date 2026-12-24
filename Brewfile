@@ -52,8 +52,6 @@ brew "nano"
 brew "nmap"
 # Query and export Apple Photos libraries
 brew "rhettbull/osxphotos/osxphotos", trusted: true
-# Run large language models locally, used by pi-coding-agent
-brew "ollama", restart_service: :changed
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Pandoc filter for numbering and cross-referencing
@@ -134,6 +132,8 @@ cask "iina"
 cask "inkscape"
 # Meet, chat, call, and collaborate in just one place
 cask "microsoft-teams"
+# Run AI models locally
+cask "nativ"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Move and resize windows using keyboard shortcuts or snap areas
