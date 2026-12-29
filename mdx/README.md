@@ -14,6 +14,7 @@ Stilovi:
 |---|---|---|---|
 | **[gartner](styles/gartner/)** (zadani) | izvješća, smjernice | dobar | FIPU-ove financijske smjernice: tamnoplavo i plavo na bijelom, debela plava crta iznad naslova |
 | **[course](styles/course/)** | skripte, upute i materijali za kolegije | dobar | tema kolegija FIPU (ITM, MIS, UPP; slajdovi, HTML poglavlja i PDF skripta): plavo-narančasta traka iznad naslova, tamnoplavi naslovi u Interu, narančaste oznake popisa, kod u JetBrains Monu |
+| **[fipu](styles/fipu/)** | službeni dopisi i izvještaji Fakulteta | dobar | memorandum FIPU-a: plava traka, logotipi i adresa na svakoj stranici, Georgia, blokovi za primatelja, predmet i potpis |
 | **[mckinsey](styles/mckinsey/)** | poslovna izvješća, prijedlozi, revizije | dobar | tamnoplavi serifni naslovi (Georgia), osjenčani istaknuti blokovi, čiste tablice bez obojenih redaka |
 | **[swiss](styles/swiss/)** | životopisi, portfelji, specifikacije | dobar | crno-bijelo s crvenim naglaskom, vrlo debele crte i naslovi, široke margine, tekst poravnat ulijevo |
 | **[latte](styles/latte/)** | tehnički priručnici, materijali za učenje | dobar | bijela stranica i boje teme Catppuccin Latte: lavanda, ljubičasta, tirkizna |
@@ -23,7 +24,7 @@ Stilovi:
 | **[obsidianite](styles/obsidianite/)** | bilješke iz Obsidiana, tehničke bilješke | dobar | bijela stranica i boje teme Obsidianite prilagođene svijetloj podlozi: tirkizni H1, ružičasta crta ispod H2, plavo-ljubičasto podebljano; fontovi SF Pro i SF Mono |
 | **[notheme](styles/notheme/)** | kad ne želiš nikakvo oblikovanje | dobar | LaTeX-ov, Wordov i preglednikov zadani izgled, crno na bijelom |
 
-U svakom stilu (osim notheme) sva tri izlaza imaju iste boje, veličine i tablice, a PDF i DOCX u podnožju „FIPU“ lijevo i broj stranice („1 / 2“) desno. Kako se dodaje novi stil, opisano je u odjeljku [Stilovi](#stilovi).
+U svakom stilu (osim notheme) sva tri izlaza imaju iste boje, veličine i tablice, a PDF i DOCX u podnožju „FIPU“ lijevo (u stilu fipu adresu Fakulteta) i broj stranice („1 / 2“) desno. Kako se dodaje novi stil, opisano je u odjeljku [Stilovi](#stilovi).
 
 ## Preduvjeti
 
@@ -223,6 +224,13 @@ Kopija `styles/gartner/style.tex` sve to već ima, pa je dovoljno mijenjati boje
 - **Slike** zadržavaju vlastitu pozadinu.
 - **Fontovi:** PDF koristi Helvetica Neue, a editorial Charter; naslovi u mckinseyju su u Georgiji. U Wordu je font Aptos, u swissu Arial, a u editorialu Georgia, jer te fontove ima i Word na Windowsima.
 - **course** preuzima boje, fontove i komponente iz tema kolegija (`TEMPLATE/themes/` u `fipu-ITM`, `fipu-MIS`, `fipu-UPP`: `marp-fipu-modern.css`, `fipu-doc.css`, `fipu-book.css`). PDF i HTML koriste Inter (tekst; naslovi ExtraBold) i JetBrains Mono (kod). xelatex treba statične rezove iz casks `font-inter` i `font-jetbrains-mono`: varijabilni Inter (npr. s Google Fontsa) ne daje podebljano, a JetBrains Mono zadaje se PostScript imenima (`JetBrainsMono-Regular` …). Bez tih fontova PDF koristi Helvetica Neue i Menlo. HTML fontove učitava s Google Fontsa i ugrađuje u datoteku, pa je HTML oko 2,5 MB veći nego u ostalim stilovima. Word koristi Aptos i Consolas, kao ostali stilovi. Iza naslova ispred kojeg je drugi naslov (npr. H1 pa H2 pa tablica) PDF ne prelazi na novu stranicu, da H1 ne ostane sam na dnu stranice.
+- **fipu** ima zaglavlje i podnožje iz memoranduma Fakulteta. Namjerno nema `docx.json`: `make-reference-docx.py` bi s njim prepisao `reference.docx` i izbrisao zaglavlje memoranduma. Adresa u podnožju je u fontu Brioni Std, a bez njega u zamjenskom fontu. Primatelj, predmet i potpis pišu se kao blokovi, po jedan odlomak s `\` na kraju retka (`#primatelj` i `Primatelj`, `#predmet` i `Predmet`, `#potpis` i `Potpis`):
+  ```
+  ::: {#primatelj custom-style="Primatelj"}
+  Istarska županija\
+  52100 Pula
+  :::
+  ```
 - **obsidianite** u PDF-u i HTML-u koristi Appleove fontove SF Pro Text (tekst), SF Pro Display (naslovi) i SF Mono (kod), koji moraju biti instalirani (developer.apple.com/fonts); podebljano je rez Semibold. Word koristi Aptos i Consolas, kao ostali stilovi. Podebljano je u HTML-u prijelaz iz plave u ljubičastu (`#2f72d6` → `#8a4fd6`), kao u Obsidianu, u PDF-u jedna boja iz sredine prijelaza (`#5d5fd9`), a u Wordu boja naslova, jer `docx.json` nema zasebnu boju za podebljano. H1 i H2 počinju na novoj stranici ako do dna nema mjesta za naslov i nekoliko redaka.
 - **notheme** u PDF-u ima LaTeX-ov zadani izgled (Latin Modern, centrirani naslov, broj stranice dolje u sredini, margine 25 mm), u Wordu Pandocov zadani referentni dokument, a u HTML-u preglednikov zadani izgled uz samo širinu retka, crte u tablicama i slike unutar stranice.
 
@@ -457,6 +465,10 @@ Veličine fontova (tekst 10,5 pt, naslovi 30/15/12 pt, tablice 10 pt, kod 9 pt) 
 - DOCX u stilu tokyo u samom Wordu. Pregledan je samo u Quick Looku (boje teksta i naslova); Quick Look ne prikazuje stilove tablica ni formule, pa njih treba provjeriti u Wordu.
 
 ## Povijest promjena
+
+**29. 12. 2026. (stil fipu)**
+
+- Novi stil `fipu`: memorandum Fakulteta informatike u Puli za službene dopise i izvještaje. Isproban u PDF-u, HTML-u i DOCX-u (Word).
 
 **14. 12. 2026. (bijele stranice)**
 
