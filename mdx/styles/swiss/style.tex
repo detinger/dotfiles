@@ -62,8 +62,11 @@
 \setlength\parskip{2.4mm plus 1pt}
 \raggedbottom
 % Novu stranicu započinje ako je do dna ostalo manje od #1 (kao paket needspace).
-\newcommand\mdxNeedSpace[1]{\par\penalty-100\begingroup\setlength\dimen@{#1}%
-  \vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@\endgroup}
+% Odmah iza drugog naslova (npr. H1 pa H2 pa tablica) ne radi ništa: inače bi
+% prijelom pao između dva naslova i H1 bi ostao sam na dnu stranice.
+\newcommand\mdxNeedSpace[1]{\par\if@nobreak\else\penalty-100\begingroup
+  \setlength\dimen@{#1}%
+  \vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@\endgroup\fi}
 
 % --- Podebljano u tamnoplavoj (kao strong u CSS-u) -------------------------------
 \let\mdx@textbf\textbf
